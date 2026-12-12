@@ -1,0 +1,25 @@
+name: Daily Paper Report
+
+# The daily schedule is OFF by default. Runs happen only when you click
+# "Run workflow" on the Actions tab. To enable the daily push, uncomment
+# the `schedule` block below.
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '0 0 * * *'  # 00:00 UTC = 08:00 Beijing time
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Run bot
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          USERS_DB_SECRET: ${{ secrets.USERS_DB_SECRET }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+        run: python main.py

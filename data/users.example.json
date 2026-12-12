@@ -1,0 +1,16 @@
+[
+  {
+    "id": "demo_user_001",
+    "name": "Demo",
+    "is_active": true,
+    "push_token": "PUSHPLUS_TOKEN",
+    "research_keywords": [
+      "Brain-Computer Interface",
+      "Shared Control",
+      "Multimodal Representation Learning"
+    ],
+    "arxiv_categories": ["cs.RO", "cs.AI", "eess.SP"],
+    "context_prompt": "PhD student working on EEG-based robot teleoperation. Interested in end-to-end system architectures and real-world experiments, not pure signal processing.",
+    "language": "zh"
+  }
+]
