@@ -1,102 +1,104 @@
-# Paper-Agent 🎓 你的赛博导师 · 每日论文情报
+# Paper-Agent 🎓 Your Cyber PhD Supervisor · Daily Paper Briefing
 
-> 每天从 arXiv 抓取与你研究方向相关的新论文，由大模型扮演一位**严格、毒舌的博士导师**逐篇点评，并结合*你自己的课题背景*告诉你：这篇值不值得读、能给你的研究带来什么。结果以日报形式推送到微信。
->
-> *An LLM "PhD supervisor" that reads new arXiv papers in your field every day, critiques them against **your own** research context, and pushes a digest to WeChat.*
+**English | [简体中文](README.zh-CN.md)**
 
-## 它和普通的论文订阅有什么不同
+> Every day, Paper-Agent pulls new arXiv papers in your field and has an LLM play a **strict, sharp-tongued PhD supervisor** who reviews each one against *your own* research context: is it worth reading, and what does it mean for your project? The result is pushed to WeChat as a daily digest.
 
-| 普通 arXiv 订阅 | Paper-Agent |
+## How it differs from a normal arXiv alert
+
+| Typical arXiv alert | Paper-Agent |
 |---|---|
-| 按关键词推一堆标题和摘要 | 每篇给出**一句话核心贡献** |
-| 需要自己判断质量 | **优缺点点评**：baseline 弱不弱？是不是 A+B 拼凑？ |
-| 和你的课题无关的也照推 | 基于你的研究背景判断**相关性**，相关的给出一个可动手的实验建议，无关的直接说 Skip |
+| A pile of titles and abstracts matched by keyword | A **one-line core contribution** for every paper |
+| You judge the quality yourself | **Pros & cons**: is the baseline weak? Is it just A+B? |
+| Pushes papers unrelated to your project too | Judges **relevance** to your research context: suggests one actionable experiment if relevant, says "Skip" if not |
 
-## 日报长什么样
+## What a daily report looks like
 
 ```
-🎓 Demo 的科研日报
+🎓 Demo's Research Digest
 ────────────────────────────
-📄 <论文标题（可点击跳转 arXiv）>
-   作者 · 日期
+📄 <Paper title (links to arXiv)>
+   Authors · Date
 
-   核心一句话：提出了一种……的新损失函数
-   毒舌点评：
-     + 在真实机器人上做了闭环实验
-     − baseline 只比了 2021 年的方法，本质是 A+B
-   对我的价值：可以借鉴其延迟补偿模块，建议在你的遥操作平台上做一次……
+   One-liner: proposes a new loss function for ...
+   Pros & cons:
+     + closed-loop experiments on a real robot
+     − only compared with 2021 baselines; essentially A+B
+   Relevance: its latency-compensation module is worth borrowing; try ... on your teleoperation platform
 ```
 
-## 工作流程
+Set `"language": "en"` for a subscriber to receive the reviews in English.
+
+## Pipeline
 
 ```
-arXiv 检索（关键词 × 学科分类，最近 N 天）
+arXiv search (keywords × categories, last N days)
         │
         ▼
-LLM 逐篇点评（导师人设 + 你的研究背景）
+LLM review of each paper (supervisor persona + your research context)
         │
         ▼
-汇总成 HTML 日报 ──► PushPlus 推送到微信
+HTML daily report ──► pushed to WeChat via PushPlus
 ```
 
-## 快速开始
+## Quick start
 
 ```bash
-git clone https://github.com/<your-name>/<repo>.git
-cd <repo>
+git clone https://github.com/Alwoytace/paper-agent.git
+cd paper-agent
 pip install -r requirements.txt
 
-cp .env.example .env                       # 填入 LLM API Key 和 PushPlus token
-cp data/users.example.json data/users.json # 填入你的关键词和研究背景
+cp .env.example .env                       # add your LLM API key and PushPlus token
+cp data/users.example.json data/users.json # add your keywords and research context
 
 python main.py
 ```
 
-- **LLM**：默认使用 [SiliconFlow](https://siliconflow.cn) 上的 DeepSeek-V3；任何 OpenAI 兼容接口都可以，改 `LLM_BASE_URL` 和 `LLM_MODEL` 即可。
-- **推送**：使用 [PushPlus](https://www.pushplus.plus) 推送到微信，在官网获取 token。
+- **LLM**: defaults to DeepSeek-V3 on [SiliconFlow](https://siliconflow.cn). Any OpenAI-compatible API works: set `LLM_BASE_URL` and `LLM_MODEL`.
+- **Delivery**: [PushPlus](https://www.pushplus.plus) sends the report to WeChat; get a token on its website. To use email, Slack, etc., see [Customisation](#customisation).
 
-## 配置订阅者 `data/users.json`
+## Configuring subscribers: `data/users.json`
 
-可以配置多个人，每人一份独立的日报：
+You can list several people; each gets their own report.
 
-| 字段 | 说明 |
+| Field | Meaning |
 |---|---|
-| `name` | 日报标题里显示的名字 |
-| `is_active` | 设为 `false` 可暂停该订阅者 |
-| `research_keywords` | arXiv 检索关键词（OR 关系） |
-| `arxiv_categories` | 可选，限定学科分类，默认 `cs.RO / cs.CV / cs.AI / eess.SP` |
-| `context_prompt` | **最关键**：用几句话描述你的课题和关注点，导师会据此判断相关性 |
-| `push_token` | 推送 token；建议填**环境变量名**（如 `PUSHPLUS_TOKEN`），不要把 token 本身写进文件 |
-| `language` | `zh` 或 `en` |
+| `name` | Name shown in the report title |
+| `is_active` | Set to `false` to pause this subscriber |
+| `research_keywords` | arXiv search keywords (combined with OR) |
+| `arxiv_categories` | Optional category filter; default `cs.RO / cs.CV / cs.AI / eess.SP` |
+| `context_prompt` | **The key field**: a few sentences on your project and interests; the supervisor judges relevance from it |
+| `push_token` | Push token. Put the **name of an environment variable** here (e.g. `PUSHPLUS_TOKEN`), not the token itself |
+| `language` | `zh` or `en` |
 
-`.env` 和 `data/users.json` 已在 `.gitignore` 中，不会被提交。
+`.env` and `data/users.json` are in `.gitignore` and will not be committed.
 
-## 用 GitHub Actions 自动运行
+## Running automatically with GitHub Actions
 
-1. Fork 本仓库。
-2. 在 **Settings → Secrets and variables → Actions** 里添加：
+1. Fork this repository.
+2. Under **Settings → Secrets and variables → Actions**, add:
    - `LLM_API_KEY`
    - `PUSHPLUS_TOKEN`
-   - `USERS_DB_SECRET`：把 `users.json` 的完整内容粘贴进去
-3. 在 **Actions** 页面点 **Run workflow** 手动运行一次，检查效果。
-4. **每日定时推送默认关闭。** 需要的话，把 [`.github/workflows/daily_run.yml`](.github/workflows/daily_run.yml) 里 `schedule` 那几行的注释去掉（默认是北京时间每天 8:00）。
+   - `USERS_DB_SECRET`: paste the full contents of your `users.json`
+3. On the **Actions** tab, click **Run workflow** once to check the result.
+4. **The daily schedule is off by default.** To turn it on, uncomment the `schedule` lines in [`.github/workflows/daily_run.yml`](.github/workflows/daily_run.yml) (default: 00:00 UTC every day).
 
-## 项目结构
+## Project structure
 
 ```
-├── main.py                     # 入口：遍历订阅者 → 抓取 → 点评 → 推送
-├── config/settings.py          # API 配置、订阅者加载
-├── core/fetcher.py             # arXiv 检索
-├── core/analyzer.py            # 调用 LLM 点评
-├── core/notifier.py            # PushPlus 推送
-├── templates/supervisor_prompt.py  # 导师人设 prompt
-└── data/users.example.json     # 订阅者配置示例
+├── main.py                         # entry point: for each subscriber → fetch → review → push
+├── config/settings.py              # API settings, subscriber loading
+├── core/fetcher.py                 # arXiv search
+├── core/analyzer.py                # LLM review
+├── core/notifier.py                # PushPlus delivery
+├── templates/supervisor_prompt.py  # supervisor persona prompt
+└── data/users.example.json         # example subscriber config
 ```
 
-## 自定义
+## Customisation
 
-- **导师风格**：修改 [`templates/supervisor_prompt.py`](templates/supervisor_prompt.py)。
-- **推送渠道**：在 [`core/notifier.py`](core/notifier.py) 中替换为邮件、飞书、Slack 等。
+- **Supervisor style**: edit [`templates/supervisor_prompt.py`](templates/supervisor_prompt.py).
+- **Delivery channel**: replace [`core/notifier.py`](core/notifier.py) with email, Feishu, Slack, etc.
 
 ## License
 
